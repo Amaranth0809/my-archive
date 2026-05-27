@@ -1,0 +1,136 @@
+---
+import { getCollection } from 'astro:content';
+import BaseHead from '../../components/BaseHead.astro';
+import Footer from '../../components/Footer.astro';
+import FormattedDate from '../../components/FormattedDate.astro';
+import Header from '../../components/Header.astro';
+import { SITE_DESCRIPTION, SITE_TITLE } from '../../consts';
+
+const posts = (await getCollection('analysis')).sort(
+	(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+);
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<BaseHead title={`Analysis · ${SITE_TITLE}`} description={SITE_DESCRIPTION} />
+	</head>
+	<body>
+		<Header />
+		<main class="page-shell">
+			<section class="heading">
+				<p class="eyebrow">Analysis</p>
+				<h1>Industry breakdowns and long-form thinking</h1>
+				<p>All posts are sorted by publication date, newest first.</p>
+			</section>
+
+			<section class="posts">
+				{posts.length === 0 ? (
+					<p class="empty-state">No analysis posts are available yet.</p>
+				) : (
+					<ul>
+						{posts.map((post) => (
+							<li>
+								<a href={`/analysis/${post.slug}/`}>
+									<div>
+										<h2>{post.data.title}</h2>
+										<p class="meta">
+											<FormattedDate date={post.data.pubDate} />
+											<span>{post.data.description}</span>
+										</p>
+									</div>
+								</a>
+							</li>
+						))}
+					</ul>
+				)}
+			</section>
+		</main>
+		<Footer />
+	</body>
+</html>
+
+<style>
+	.page-shell {
+		max-width: 860px;
+		margin: 0 auto;
+		padding: 4rem 1.5rem 6rem;
+	}
+
+	.heading {
+		margin-bottom: 2.5rem;
+	}
+
+	.eyebrow {
+		text-transform: uppercase;
+		letter-spacing: 0.18em;
+		font-size: 0.82rem;
+		color: rgb(var(--accent));
+		margin: 0 0 0.75rem;
+	}
+
+	.heading h1 {
+		margin: 0;
+		font-size: clamp(2rem, 4vw, 3rem);
+	}
+
+	.heading p {
+		margin: 0.75rem 0 0;
+		color: rgb(var(--gray));
+		max-width: 40rem;
+	}
+
+	.posts ul {
+		list-style: none;
+		padding: 0;
+		margin: 0;
+		display: grid;
+		gap: 1.25rem;
+	}
+
+	.posts li {
+		border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+		padding: 1.25rem 0;
+	}
+
+	.posts a {
+		color: inherit;
+		text-decoration: none;
+		display: block;
+		transition: color 0.2s ease;
+	}
+
+	.posts a:hover h2,
+	.posts a:hover .meta {
+		color: rgb(var(--accent));
+	}
+
+	.posts h2 {
+		margin: 0 0 0.4rem;
+		font-size: 1.45rem;
+	}
+
+	.meta {
+		margin: 0;
+		color: rgb(var(--gray));
+		font-size: 0.98rem;
+		line-height: 1.7;
+	}
+
+	.meta span {
+		display: block;
+		margin-top: 0.35rem;
+	}
+
+	.empty-state {
+		color: rgb(var(--gray));
+		font-size: 1rem;
+	}
+
+	@media (max-width: 760px) {
+		.page-shell {
+			padding: 3rem 1rem 4rem;
+		}
+	}
+</style>
